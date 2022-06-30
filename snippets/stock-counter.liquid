@@ -1,0 +1,14 @@
+{%- comment -%}
+  Params:
+  - variant (required)
+  - threshold: show the message at or below this number (default 5)
+{%- endcomment -%}
+{%- liquid
+  assign limit = threshold | default: 5
+  assign qty = variant.inventory_quantity
+-%}
+{%- if variant.inventory_management == 'shopify' and variant.available and qty > 0 and qty <= limit -%}
+  <p class="stock-counter">
+    {%- if qty == 1 -%}Only 1 left{%- else -%}Only {{ qty }} left{%- endif -%}
+  </p>
+{%- endif -%}

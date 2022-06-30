@@ -1,0 +1,18 @@
+{%- comment -%}
+  Params:
+  - product (required)
+  - style: 'text' (default) shows "Sale", 'percent' shows "-20%"
+{%- endcomment -%}
+{%- liquid
+  assign v = product.selected_or_first_available_variant
+-%}
+{%- if product.available == false -%}
+  <span class="badge badge--soldout">Sold out</span>
+{%- elsif v.compare_at_price > v.price -%}
+  {%- if style == 'percent' -%}
+    {%- assign off = v.compare_at_price | minus: v.price | times: 100 | divided_by: v.compare_at_price -%}
+    <span class="badge badge--sale">-{{ off }}%</span>
+  {%- else -%}
+    <span class="badge badge--sale">Sale</span>
+  {%- endif -%}
+{%- endif -%}

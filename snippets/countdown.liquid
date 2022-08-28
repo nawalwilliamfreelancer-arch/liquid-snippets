@@ -1,0 +1,14 @@
+{%- comment -%}
+  Params:
+  - ends_at (required): a date Liquid can parse, e.g. '2025-11-28 23:59'
+  - label: text before the timer
+{%- endcomment -%}
+{%- assign end_ts = ends_at | date: '%s' | times: 1 -%}
+{%- assign now_ts = 'now' | date: '%s' | times: 1 -%}
+{%- if end_ts > now_ts -%}
+  <div class="countdown" data-countdown="{{ end_ts }}">
+    {%- if label != blank -%}<span class="countdown__label">{{ label }}</span>{%- endif -%}
+    <span class="countdown__time" data-countdown-time></span>
+  </div>
+  <script src="{{ 'countdown.js' | asset_url }}" defer></script>
+{%- endif -%}

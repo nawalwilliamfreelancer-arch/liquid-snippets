@@ -1,0 +1,17 @@
+{%- comment -%}
+  Put this on the product template.
+  Params:
+  - product: the current product (it gets saved, and is left out of the list)
+  - limit: how many to show (default 4)
+{%- endcomment -%}
+<div
+  class="recently-viewed"
+  data-recently-viewed
+  data-handle="{{ product.handle }}"
+  data-limit="{{ limit | default: 4 }}"
+  hidden
+>
+  <h2 class="recently-viewed__title">Recently viewed</h2>
+  <ul class="recently-viewed__list" role="list" data-list></ul>
+</div>
+<script src="{{ 'recently-viewed.js' | asset_url }}" defer></script>

@@ -1,0 +1,57 @@
+{%- comment -%}
+  No params. Works on product, collection, blog, article and page templates.
+{%- endcomment -%}
+{%- unless template.name == 'index' -%}
+  {%- liquid
+    assign crumbs = 'Home|' | append: routes.root_url
+    case template.name
+      when 'product'
+        if collection
+          assign crumbs = crumbs | append: '~' | append: collection.title | append: '|' | append: collection.url
+        endif
+        assign crumbs = crumbs | append: '~' | append: product.title | append: '|' | append: product.url
+      when 'collection'
+        assign crumbs = crumbs | append: '~' | append: collection.title | append: '|' | append: collection.url
+      when 'article'
+        assign crumbs = crumbs | append: '~' | append: blog.title | append: '|' | append: blog.url | append: '~' | append: article.title | append: '|' | append: article.url
+      when 'blog'
+        assign crumbs = crumbs | append: '~' | append: blog.title | append: '|' | append: blog.url
+      when 'page'
+        assign crumbs = crumbs | append: '~' | append: page.title | append: '|' | append: page.url
+    endcase
+    assign items = crumbs | split: '~'
+  -%}
+
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      {%- for item in items -%}
+        {%- assign parts = item | split: '|' -%}
+        <li>
+          {%- if forloop.last -%}
+            <span aria-current="page">{{ parts[0] | escape }}</span>
+          {%- else -%}
+            <a href="{{ parts[1] }}">{{ parts[0] | escape }}</a>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ol>
+  </nav>
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {%- for item in items -%}
+          {%- assign parts = item | split: '|' -%}
+          {
+            "@type": "ListItem",
+            "position": {{ forloop.index }},
+            "name": {{ parts[0] | json }},
+            "item": {{ request.origin | append: parts[1] | json }}
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+{%- endunless -%}

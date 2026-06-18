@@ -1,0 +1,33 @@
+{%- comment -%}
+  Params:
+  - min_days, max_days: business days (default 3 and 5)
+  Saturdays and Sundays are skipped.
+{%- endcomment -%}
+{%- liquid
+  assign min = min_days | default: 3
+  assign max = max_days | default: 5
+  assign day = 86400
+  assign ts = 'now' | date: '%s' | times: 1
+  assign counted = 0
+  assign from_ts = 0
+  assign to_ts = 0
+
+  for i in (1..30)
+    assign ts = ts | plus: day
+    assign wd = ts | date: '%u' | times: 1
+    if wd < 6
+      assign counted = counted | plus: 1
+      if counted == min
+        assign from_ts = ts
+      endif
+      if counted == max
+        assign to_ts = ts
+        break
+      endif
+    endif
+  endfor
+-%}
+<p class="delivery-estimate">
+  Order today, arrives <strong>{{ from_ts | date: '%a %-d %b' }}</strong>
+  {%- if max > min %} – <strong>{{ to_ts | date: '%a %-d %b' }}</strong>{% endif %}
+</p>
